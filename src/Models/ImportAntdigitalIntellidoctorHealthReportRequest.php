@@ -12,6 +12,9 @@ class ImportAntdigitalIntellidoctorHealthReportRequest extends Model {
         'customcode' => 'customcode',
         'userid' => 'userid',
         'datalist' => 'datalist',
+        'language' => 'language',
+        'timezone' => 'timezone',
+        'location' => 'location',
     ];
     public function validate() {
         Model::validateRequired('customcode', $this->customcode, true);
@@ -35,6 +38,15 @@ class ImportAntdigitalIntellidoctorHealthReportRequest extends Model {
         if (null !== $this->datalist) {
             $res['datalist'] = $this->datalist;
         }
+        if (null !== $this->language) {
+            $res['language'] = $this->language;
+        }
+        if (null !== $this->timezone) {
+            $res['timezone'] = $this->timezone;
+        }
+        if (null !== $this->location) {
+            $res['location'] = $this->location;
+        }
         return $res;
     }
     /**
@@ -57,6 +69,15 @@ class ImportAntdigitalIntellidoctorHealthReportRequest extends Model {
         }
         if(isset($map['datalist'])){
             $model->datalist = $map['datalist'];
+        }
+        if(isset($map['language'])){
+            $model->language = $map['language'];
+        }
+        if(isset($map['timezone'])){
+            $model->timezone = $map['timezone'];
+        }
+        if(isset($map['location'])){
+            $model->location = $map['location'];
         }
         return $model;
     }
@@ -88,5 +109,23 @@ class ImportAntdigitalIntellidoctorHealthReportRequest extends Model {
      * @var string
      */
     public $datalist;
+
+    // 用户设定的语言, 默认为zh-Hans即简体中文, 当前只支持zh-Hans和en
+    /**
+     * @var string
+     */
+    public $language;
+
+    // 时区
+    /**
+     * @var string
+     */
+    public $timezone;
+
+    // 所在地
+    /**
+     * @var string
+     */
+    public $location;
 
 }

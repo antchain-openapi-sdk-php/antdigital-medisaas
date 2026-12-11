@@ -17,6 +17,14 @@ use AntChain\MEDISAAS\Models\QueryAntdigitalIntellidoctorHealthreportReportReque
 use AntChain\MEDISAAS\Models\QueryAntdigitalIntellidoctorHealthreportReportResponse;
 use AntChain\MEDISAAS\Models\ImportAntdigitalIntellidoctorHealthReportRequest;
 use AntChain\MEDISAAS\Models\ImportAntdigitalIntellidoctorHealthReportResponse;
+use AntChain\MEDISAAS\Models\ImportAntdigitalIntellidoctorHealthInsightsRequest;
+use AntChain\MEDISAAS\Models\ImportAntdigitalIntellidoctorHealthInsightsResponse;
+use AntChain\MEDISAAS\Models\QueryAntdigitalIntellidoctorOcrKnowledgeRequest;
+use AntChain\MEDISAAS\Models\QueryAntdigitalIntellidoctorOcrKnowledgeResponse;
+use AntChain\MEDISAAS\Models\CreateAntcloudGatewayxFileUploadRequest;
+use AntChain\MEDISAAS\Models\QueryAntdigitalIntellidoctorKnowledgeOcrRequest;
+use AntChain\MEDISAAS\Models\QueryAntdigitalIntellidoctorKnowledgeOcrResponse;
+use AntChain\MEDISAAS\Models\CreateAntcloudGatewayxFileUploadResponse;
 
 class Client {
     protected $_endpoint;
@@ -153,7 +161,7 @@ class Client {
                     "req_msg_id" => UtilClient::getNonce(),
                     "access_key" => $this->_accessKeyId,
                     "base_sdk_version" => "TeaSDK-2.0",
-                    "sdk_version" => "1.2.2",
+                    "sdk_version" => "1.2.4",
                     "_prod_code" => "MEDISAAS",
                     "_prod_channel" => "default"
                 ];
@@ -246,5 +254,125 @@ class Client {
     public function importAntdigitalIntellidoctorHealthReportEx($request, $headers, $runtime){
         Utils::validateModel($request);
         return ImportAntdigitalIntellidoctorHealthReportResponse::fromMap($this->doRequest("1.0", "antdigital.intellidoctor.health.report.import", "HTTPS", "POST", "/gateway.do", Tea::merge($request), $headers, $runtime));
+    }
+
+    /**
+     * Description: 健康报告数据采集接口
+     * Summary: 健康报告数据采集接口
+     * @param ImportAntdigitalIntellidoctorHealthInsightsRequest $request
+     * @return ImportAntdigitalIntellidoctorHealthInsightsResponse
+     */
+    public function importAntdigitalIntellidoctorHealthInsights($request){
+        $runtime = new RuntimeOptions([]);
+        $headers = [];
+        return $this->importAntdigitalIntellidoctorHealthInsightsEx($request, $headers, $runtime);
+    }
+
+    /**
+     * Description: 健康报告数据采集接口
+     * Summary: 健康报告数据采集接口
+     * @param ImportAntdigitalIntellidoctorHealthInsightsRequest $request
+     * @param string[] $headers
+     * @param RuntimeOptions $runtime
+     * @return ImportAntdigitalIntellidoctorHealthInsightsResponse
+     */
+    public function importAntdigitalIntellidoctorHealthInsightsEx($request, $headers, $runtime){
+        Utils::validateModel($request);
+        return ImportAntdigitalIntellidoctorHealthInsightsResponse::fromMap($this->doRequest("1.0", "antdigital.intellidoctor.health.insights.import", "HTTPS", "POST", "/gateway.do", Tea::merge($request), $headers, $runtime));
+    }
+
+    /**
+     * Description: Maas图片识别接口
+     * Summary: Maas图片识别接口
+     * @param QueryAntdigitalIntellidoctorOcrKnowledgeRequest $request
+     * @return QueryAntdigitalIntellidoctorOcrKnowledgeResponse
+     */
+    public function queryAntdigitalIntellidoctorOcrKnowledge($request){
+        $runtime = new RuntimeOptions([]);
+        $headers = [];
+        return $this->queryAntdigitalIntellidoctorOcrKnowledgeEx($request, $headers, $runtime);
+    }
+
+    /**
+     * Description: Maas图片识别接口
+     * Summary: Maas图片识别接口
+     * @param QueryAntdigitalIntellidoctorOcrKnowledgeRequest $request
+     * @param string[] $headers
+     * @param RuntimeOptions $runtime
+     * @return QueryAntdigitalIntellidoctorOcrKnowledgeResponse
+     */
+    public function queryAntdigitalIntellidoctorOcrKnowledgeEx($request, $headers, $runtime){
+        if (!Utils::isUnset($request->fileObject)) {
+            $uploadReq = new CreateAntcloudGatewayxFileUploadRequest([
+                "authToken" => $request->authToken,
+                "apiCode" => "antdigital.intellidoctor.ocr.knowledge.query",
+                "fileName" => $request->fileObjectName
+            ]);
+            $uploadResp = $this->createAntcloudGatewayxFileUploadEx($uploadReq, $headers, $runtime);
+            if (!UtilClient::isSuccess($uploadResp->resultCode, "ok")) {
+                $queryAntdigitalIntellidoctorOcrKnowledgeResponse = new QueryAntdigitalIntellidoctorOcrKnowledgeResponse([
+                    "reqMsgId" => $uploadResp->reqMsgId,
+                    "resultCode" => $uploadResp->resultCode,
+                    "resultMsg" => $uploadResp->resultMsg
+                ]);
+                return $queryAntdigitalIntellidoctorOcrKnowledgeResponse;
+            }
+            $uploadHeaders = UtilClient::parseUploadHeaders($uploadResp->uploadHeaders);
+            UtilClient::putObject($request->fileObject, $uploadHeaders, $uploadResp->uploadUrl);
+            $request->fileId = $uploadResp->fileId;
+            $request->fileObject = null;
+        }
+        Utils::validateModel($request);
+        return QueryAntdigitalIntellidoctorOcrKnowledgeResponse::fromMap($this->doRequest("1.0", "antdigital.intellidoctor.ocr.knowledge.query", "HTTPS", "POST", "/gateway.do", Tea::merge($request), $headers, $runtime));
+    }
+
+    /**
+     * Description: Maas多模态知识问答接口
+     * Summary: Maas多模态知识问答接口
+     * @param QueryAntdigitalIntellidoctorKnowledgeOcrRequest $request
+     * @return QueryAntdigitalIntellidoctorKnowledgeOcrResponse
+     */
+    public function queryAntdigitalIntellidoctorKnowledgeOcr($request){
+        $runtime = new RuntimeOptions([]);
+        $headers = [];
+        return $this->queryAntdigitalIntellidoctorKnowledgeOcrEx($request, $headers, $runtime);
+    }
+
+    /**
+     * Description: Maas多模态知识问答接口
+     * Summary: Maas多模态知识问答接口
+     * @param QueryAntdigitalIntellidoctorKnowledgeOcrRequest $request
+     * @param string[] $headers
+     * @param RuntimeOptions $runtime
+     * @return QueryAntdigitalIntellidoctorKnowledgeOcrResponse
+     */
+    public function queryAntdigitalIntellidoctorKnowledgeOcrEx($request, $headers, $runtime){
+        Utils::validateModel($request);
+        return QueryAntdigitalIntellidoctorKnowledgeOcrResponse::fromMap($this->doRequest("1.0", "antdigital.intellidoctor.knowledge.ocr.query", "HTTPS", "POST", "/gateway.do", Tea::merge($request), $headers, $runtime));
+    }
+
+    /**
+     * Description: 创建HTTP PUT提交的文件上传
+     * Summary: 文件上传创建
+     * @param CreateAntcloudGatewayxFileUploadRequest $request
+     * @return CreateAntcloudGatewayxFileUploadResponse
+     */
+    public function createAntcloudGatewayxFileUpload($request){
+        $runtime = new RuntimeOptions([]);
+        $headers = [];
+        return $this->createAntcloudGatewayxFileUploadEx($request, $headers, $runtime);
+    }
+
+    /**
+     * Description: 创建HTTP PUT提交的文件上传
+     * Summary: 文件上传创建
+     * @param CreateAntcloudGatewayxFileUploadRequest $request
+     * @param string[] $headers
+     * @param RuntimeOptions $runtime
+     * @return CreateAntcloudGatewayxFileUploadResponse
+     */
+    public function createAntcloudGatewayxFileUploadEx($request, $headers, $runtime){
+        Utils::validateModel($request);
+        return CreateAntcloudGatewayxFileUploadResponse::fromMap($this->doRequest("1.0", "antcloud.gatewayx.file.upload.create", "HTTPS", "POST", "/gateway.do", Tea::merge($request), $headers, $runtime));
     }
 }
